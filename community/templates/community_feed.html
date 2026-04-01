@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Feed{% endblock %}
+
+{% block content %}
+<h2>Community Feed</h2>
+
+<div class="stats-overview">
+    <div class="stat">
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">Total Reports</div>
+    </div>
+    <div class="stat">
+        <div class="stat-number">{{ stats.submitted }}</div>
+        <div class="stat-label">Submitted</div>
+    </div>
+    <div class="stat">
+        <div class="stat-number">{{ stats.in_progress }}</div>
+        <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat">
+        <div class="stat-number">{{ stats.resolved }}</div>
+        <div class="stat-label">Resolved</div>
+    </div>
+</div>
+
+<div class="feed-container">
+    {% if reports %}
+        {% for report in reports %}
+            <div class="feed-card">
+                <div class="feed-header">
+                    <span class="category-icon">{{ report.category|slice:":1" }}</span>
+                    <div class="feed-info">
+                        <h4>{{ report.category }}</h4>
+                        <p class="location">{{ report.location }}</p>
+                    </div>
+                    <span class="status status-{{ report.status|lower|cut:' ' }}">{{ report.status }}</span>
+                </div>
+                <div class="feed-body">
+                    {% if report.description %}
+                        <p>{{ report.description|truncatechars:150 }}</p>
+                    {% endif %}
+                    <small>Reported {{ report.created_at|timesince }} ago</small>
+                </div>
+                <div class="feed-footer">
+                    <a href="/reports/track/{{ report.id }}/" class="track-link">Track this report →</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>No reports submitted yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

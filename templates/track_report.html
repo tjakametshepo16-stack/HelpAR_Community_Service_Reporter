@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Report #{{ report.id }}{% endblock %}
+
+{% block content %}
+<div class="track-container">
+    <h2>Report #{{ report.id }} Details</h2>
+    
+    <div class="track-card">
+        <div class="track-header">
+            <h3>{{ report.category }}</h3>
+            <div class="status-badge status-{{ report.status|lower|cut:' ' }}">
+                {{ report.status }}
+            </div>
+        </div>
+        
+        <div class="track-details">
+            <p><strong>Location:</strong> {{ report.location }}</p>
+            {% if report.description %}
+                <p><strong>Description:</strong> {{ report.description }}</p>
+            {% endif %}
+            <p><strong>Submitted:</strong> {{ report.created_at|date:"F d, Y H:i" }}</p>
+            <p><strong>Last Updated:</strong> {{ report.updated_at|date:"F d, Y H:i" }}</p>
+        </div>
+        
+        <div class="track-actions">
+            <a href="/reports/my/" class="btn btn-secondary">Back to My Reports</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

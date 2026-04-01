@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Report Detail</h2>
+
+<div class="card">
+    <p><strong>Category:</strong>  {{ report.get_category_display }}</p>
+    <p><strong>Location:</strong>  {{ report.location_description }}</p>
+    <p><strong>Reference:</strong> {{ report.reference_number }}</p>
+    <p><strong>Submitted:</strong> {{ report.submitted_date|date:"d M Y" }}</p>
+
+    <div style="margin-top:16px;">
+        <strong>Status Timeline:</strong>
+
+        <!-- Step 1: always visible -->
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+            <span style="font-size:1.4rem;">📩</span>
+            <span>Submitted ✔</span>
+        </div>
+
+        <!-- Step 2: opacity controlled by if block — no template tag inside style attr -->
+        {% if report.status == 'in_progress' or report.status == 'resolved' %}
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+        {% else %}
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0; opacity:0.4;">
+        {% endif %}
+            <span style="font-size:1.4rem;">🔧</span>
+            <span>In Progress
+                {% if report.status == 'in_progress' or report.status == 'resolved' %}✔{% endif %}
+            </span>
+        </div>
+
+        <!-- Step 3 -->
+        {% if report.status == 'resolved' %}
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+        {% else %}
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0; opacity:0.4;">
+        {% endif %}
+            <span style="font-size:1.4rem;">✅</span>
+            <span>Resolved
+                {% if report.status == 'resolved' %}✔{% endif %}
+            </span>
+        </div>
+    </div>
+
+    {% if report.notes %}
+    <div style="margin-top:16px; background:#f4f6f8; padding:12px; border-radius:8px;">
+        <strong>Authority Notes:</strong>
+        <p>{{ report.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<a href="/my-reports/" class="btn btn-gray" style="margin-top:10px;">← Back to My Reports</a>
+
+{% endblock %}

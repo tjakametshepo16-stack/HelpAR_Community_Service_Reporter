@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reports{% endblock %}
+
+{% block content %}
+<h2>My Reports</h2>
+
+{% if reports %}
+    <div class="reports-grid">
+        {% for report in reports %}
+            <div class="report-card status-{{ report.status|lower|cut:' ' }}">
+                <div class="report-header">
+                    <span class="category">{{ report.category }}</span>
+                    <span class="status">{{ report.status }}</span>
+                </div>
+                <div class="report-body">
+                    <p><strong>Location:</strong> {{ report.location }}</p>
+                    {% if report.description %}
+                        <p><strong>Description:</strong> {{ report.description|truncatechars:100 }}</p>
+                    {% endif %}
+                    <p><small>Submitted: {{ report.created_at|date:"M d, Y H:i" }}</small></p>
+                </div>
+                <div class="report-footer">
+                    <a href="/reports/track/{{ report.id }}/" class="btn btn-sm">Track Status</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>You haven't submitted any reports yet.</p>
+        <a href="/reports/submit/" class="btn btn-primary">Submit Your First Report</a>
+    </div>
+{% endif %}
+{% endblock %}
