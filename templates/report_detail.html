@@ -1,56 +1,91 @@
 {% extends 'base.html' %}
+{% block title %}Report Detail{% endblock %}
+
 {% block content %}
-
-<h2>Report Detail</h2>
-
-<div class="card">
-    <p><strong>Category:</strong>  {{ report.get_category_display }}</p>
-    <p><strong>Location:</strong>  {{ report.location_description }}</p>
-    <p><strong>Reference:</strong> {{ report.reference_number }}</p>
-    <p><strong>Submitted:</strong> {{ report.submitted_date|date:"d M Y" }}</p>
-
-    <div style="margin-top:16px;">
-        <strong>Status Timeline:</strong>
-
-        <!-- Step 1: always visible -->
-        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
-            <span style="font-size:1.4rem;">📩</span>
-            <span>Submitted ✔</span>
-        </div>
-
-        <!-- Step 2: opacity controlled by if block — no template tag inside style attr -->
-        {% if report.status == 'in_progress' or report.status == 'resolved' %}
-        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
-        {% else %}
-        <div style="display:flex; align-items:center; gap:10px; margin:10px 0; opacity:0.4;">
-        {% endif %}
-            <span style="font-size:1.4rem;">🔧</span>
-            <span>In Progress
-                {% if report.status == 'in_progress' or report.status == 'resolved' %}✔{% endif %}
-            </span>
-        </div>
-
-        <!-- Step 3 -->
-        {% if report.status == 'resolved' %}
-        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
-        {% else %}
-        <div style="display:flex; align-items:center; gap:10px; margin:10px 0; opacity:0.4;">
-        {% endif %}
-            <span style="font-size:1.4rem;">✅</span>
-            <span>Resolved
-                {% if report.status == 'resolved' %}✔{% endif %}
-            </span>
-        </div>
-    </div>
-
-    {% if report.notes %}
-    <div style="margin-top:16px; background:#f4f6f8; padding:12px; border-radius:8px;">
-        <strong>Authority Notes:</strong>
-        <p>{{ report.notes }}</p>
-    </div>
-    {% endif %}
+<div class="page-header animate-in">
+    <a href="/reports/my/" class="back-link">← Back to My Reports</a>
+    <h2>Report Detail</h2>
+    <span class="ref-badge">Ref: {{ report.reference_number }}</span>
 </div>
 
-<a href="/my-reports/" class="btn btn-gray" style="margin-top:10px;">← Back to My Reports</a>
+<div class="detail-layout animate-in">
+    <div class="detail-main">
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <div class="detail-category">
+                    <span class="category-dot"></span>
+                    {{ report.get_category_display }}
+                </div>
+                <div class="detail-status status-{{ report.status|lower|cut:' ' }}">
+                    {% if report.status == 'resolved' %}✅{% elif report.status == 'in_progress' %}🔧{% else %}📩{% endif %}
+                    {{ report.status|capfirst }}
+                </div>
+            </div>
 
+            <div class="detail-fields">
+                <div class="detail-field">
+                    <label>Location</label>
+                    <p>{{ report.location_description }}</p>
+                </div>
+                <div class="detail-field">
+                    <label>Date Submitted</label>
+                    <p>{{ report.submitted_date|date:"d M Y" }}</p>
+                </div>
+                <div class="detail-field">
+                    <label>Reference Number</label>
+                    <p class="ref-number">{{ report.reference_number }}</p>
+                </div>
+            </div>
+
+            {% if report.notes %}
+            <div class="authority-notes">
+                <div class="notes-label">Authority Notes</div>
+                <p>{{ report.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-sidebar">
+        <div class="timeline-card">
+            <h3 class="timeline-title">Status Timeline</h3>
+            <div class="timeline">
+
+                <div class="timeline-step completed">
+                    <div class="tl-body">
+                        <strong>Submitted</strong>
+                        <span>Your report has been received</span>
+                    </div>
+                    <div class="tl-check">✔</div>
+                </div>
+
+                <div class="timeline-line {% if report.status == 'in_progress' or report.status == 'resolved' %}active{% endif %}"></div>
+
+                <div class="timeline-step {% if report.status == 'in_progress' or report.status == 'resolved' %}completed{% else %}pending{% endif %}">
+                    <div class="tl-body">
+                        <strong>In Progress</strong>
+                        <span>Authorities are working on it</span>
+                    </div>
+                    {% if report.status == 'in_progress' or report.status == 'resolved' %}
+                    <div class="tl-check">✔</div>
+                    {% endif %}
+                </div>
+
+                <div class="timeline-line {% if report.status == 'resolved' %}active{% endif %}"></div>
+
+                <div class="timeline-step {% if report.status == 'resolved' %}completed{% else %}pending{% endif %}">
+                    <div class="tl-icon">✅</div>
+                    <div class="tl-body">
+                        <strong>Resolved</strong>
+                        <span>Issue has been fixed</span>
+                    </div>
+                    {% if report.status == 'resolved' %}
+                    <div class="tl-check tl-check-green">✔</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

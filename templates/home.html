@@ -1,34 +1,81 @@
 {% extends 'base.html' %}
-
 {% block title %}Welcome to HelpAR{% endblock %}
 
 {% block content %}
-<div class="hero">
-    <h1>Report Community Issues</h1>
-    <p>Help make your neighborhood better by reporting issues that matter</p>
-    <a href="/reports/submit/" class="btn btn-primary">Submit New Report</a>
-</div>
 
-<div class="stats-grid">
-    <div class="stat-card">
-        <h3>Recent Reports</h3>
-        {% for report in recent_reports %}
-            <div class="recent-item">
-                <strong>{{ report.category }}</strong> - {{ report.location }}
-                <small>Status: {{ report.status }}</small>
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Report Community Issues</h1>
+        <p class="hero-sub">Submit problems in your area and track their resolution. Together we can build better neighborhoods.</p>
+        <div class="hero-actions">
+            <a href="/reports/submit/" class="btn btn-primary btn-lg">Submit a Report</a>
+            <a href="/community/" class="btn btn-outline btn-lg">View Community Feed</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-num">{{ stats.total }}</span>
+                <span class="hero-stat-label">Total Reports</span>
             </div>
-        {% empty %}
-            <p>No reports yet. Be the first to report!</p>
-        {% endfor %}
+            <div class="hero-stat">
+                <span class="hero-stat-num">{{ stats.resolved }}</span>
+                <span class="hero-stat-label">Resolved</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">{{ stats.in_progress }}</span>
+                <span class="hero-stat-label">In Progress</span>
+            </div>
+        </div>
     </div>
-    
-    <div class="stat-card">
-        <h3>Quick Links</h3>
-        <ul class="quick-links">
-            <li><a href="/reports/submit/">Report an Issue</a></li>
-            <li><a href="/reports/my/">Track My Reports</a></li>
-            <li><a href="/community/">View Community Issues</a></li>
-        </ul>
+</section>
+
+<div class="home-grid">
+    <div class="home-card">
+        <div class="card-header">
+            <h3>Recent Reports</h3>
+            <a href="/community/" class="card-link">See all →</a>
+        </div>
+        <div class="recent-list">
+            {% for report in recent_reports %}
+                <div class="recent-item">
+                    <div class="recent-dot status-dot-{{ report.status }}"></div>
+                    <div class="recent-info">
+                        <strong>{{ report.category }}</strong>
+                        <span>{{ report.location }}</span>
+                    </div>
+                    <span class="badge badge-{{ report.status }}">{{ report.status }}</span>
+                </div>
+            {% empty %}
+                <div class="empty-mini">
+                    <p>No reports yet. Be the first to report!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="home-card">
+        <div class="card-header">
+            <h3>Quick Actions</h3>
+        </div>
+        <div class="quick-actions">
+            <a href="/reports/submit/" class="quick-action-item">
+                <div class="qa-text">
+                    <strong>Report an Issue</strong>
+                    <span>Submit a new report</span>
+                </div>
+            </a>
+            <a href="/reports/my/" class="quick-action-item">
+                <div class="qa-text">
+                    <strong>Track My Reports</strong>
+                    <span>Check your submissions</span>
+                </div>
+            </a>
+            <a href="/community/" class="quick-action-item">
+                <div class="qa-text">
+                    <strong>Community Feed</strong>
+                    <span>See what others are reporting</span>
+                </div>
+            </a>
+        </div>
     </div>
 </div>
 {% endblock %}

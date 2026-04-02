@@ -1,56 +1,82 @@
 {% extends 'base.html' %}
-
 {% block title %}Community Feed{% endblock %}
 
 {% block content %}
-<h2>Community Feed</h2>
+<div class="page-header">
+    <h2>Community Feed</h2>
+    <p class="page-sub">See what issues your neighbors are reporting</p>
+</div>
 
-<div class="stats-overview">
-    <div class="stat">
-        <div class="stat-number">{{ stats.total }}</div>
-        <div class="stat-label">Total Reports</div>
+<div class="stats-banner">
+    <div class="stat-pill"><strong>{{ stats.total }}</strong><span>Total Reports</span></div>
+    <div class="stat-pill"><strong>{{ stats.submitted }}</strong><span>Submitted</span></div>
+    <div class="stat-pill"><strong>{{ stats.in_progress }}</strong><span>In Progress</span></div>
+    <div class="stat-pill"><strong>{{ stats.resolved }}</strong><span>Resolved</span></div>
+</div>
+
+<div class="feed-controls">
+    <div class="feed-search">
+        <input type="text" id="feedSearch" placeholder="Search reports..." autocomplete="off">
     </div>
-    <div class="stat">
-        <div class="stat-number">{{ stats.submitted }}</div>
-        <div class="stat-label">Submitted</div>
-    </div>
-    <div class="stat">
-        <div class="stat-number">{{ stats.in_progress }}</div>
-        <div class="stat-label">In Progress</div>
-    </div>
-    <div class="stat">
-        <div class="stat-number">{{ stats.resolved }}</div>
-        <div class="stat-label">Resolved</div>
+    <div class="feed-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="submitted">Submitted</button>
+        <button class="filter-btn" data-filter="in_progress">In Progress</button>
+        <button class="filter-btn" data-filter="resolved">Resolved</button>
     </div>
 </div>
 
-<div class="feed-container">
-    {% if reports %}
-        {% for report in reports %}
-            <div class="feed-card">
-                <div class="feed-header">
-                    <span class="category-icon">{{ report.category|slice:":1" }}</span>
-                    <div class="feed-info">
-                        <h4>{{ report.category }}</h4>
-                        <p class="location">{{ report.location }}</p>
-                    </div>
-                    <span class="status status-{{ report.status|lower|cut:' ' }}">{{ report.status }}</span>
+<div class="feed-grid">
+    {% for report in reports %}
+        <div class="feed-card" data-status="{{ report.status }}" data-text="{{ report.category|lower }} {{ report.location|lower }} {{ report.description|lower }}">
+            <div class="fc-header">
+                <div class="fc-category-icon">{{ report.category|slice:":1" }}</div>
+                <div class="fc-info">
+                    <h4>{{ report.category }}</h4>
+                    <p>{{ report.location }}</p>
                 </div>
-                <div class="feed-body">
-                    {% if report.description %}
-                        <p>{{ report.description|truncatechars:150 }}</p>
-                    {% endif %}
-                    <small>Reported {{ report.created_at|timesince }} ago</small>
-                </div>
-                <div class="feed-footer">
-                    <a href="/reports/track/{{ report.id }}/" class="track-link">Track this report →</a>
-                </div>
+                <span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span>
             </div>
-        {% endfor %}
-    {% else %}
-        <div class="empty-state">
-            <p>No reports submitted yet.</p>
+            <div class="fc-body">
+                <p>{{ report.description|truncatechars:130 }}</p>
+            </div>
+            <div class="fc-footer">
+                <small>{{ report.created_at|date:"M d, Y" }}</small>
+                <small>{{ report.reference_number }}</small>
+            </div>
         </div>
-    {% endif %}
+    {% empty %}
+        <div class="empty-state">
+            <h3>No Reports Yet</h3>
+            <p>Be the first to report an issue!</p>
+            <a href="/reports/submit/" class="btn btn-primary">Submit Report</a>
+        </div>
+    {% endfor %}
 </div>
+
+<script>
+    function filterFeed() {
+        const filter = document.querySelector('.filter-btn.active').dataset.filter;
+        const query = document.getElementById('feedSearch').value.toLowerCase();
+        
+        document.querySelectorAll('.feed-card').forEach(card => {
+            const statusMatch = filter === 'all' || card.dataset.status === filter;
+            const textMatch = !query || card.dataset.text.includes(query);
+            card.style.display = (statusMatch && textMatch) ? 'flex' : 'none';
+        });
+    }
+    
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            filterFeed();
+        });
+    });
+    
+    const searchInput = document.getElementById('feedSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', filterFeed);
+    }
+</script>
 {% endblock %}

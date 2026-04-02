@@ -2,42 +2,105 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>HelpAR - {% block title %}Community Issue Reporting{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpAR – {% block title %}Community Issue Reporting{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <nav class="navbar">
+
+    <nav class="navbar" id="navbar">
         <div class="nav-container">
             <div class="nav-brand">
                 <a href="/">
-                    <img src="/static/images/logo.png" alt="HelpAR Logo" class="logo">
+                    <img src="/static/images/HRlogo.png" alt="HelpAR Logo" class="logo" onerror="this.style.display='none'">
                 </a>
             </div>
-            
+
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
             <div class="nav-menu" id="nav-menu">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/reports/submit/" class="nav-link">Submit Report</a>
-                <a href="/reports/my/" class="nav-link">My Reports</a>
-                <a href="/community/" class="nav-link">Community Feed</a>
+                <a href="/" class="nav-link" data-nav="home">Home</a>
+                <a href="/reports/submit/" class="nav-link" data-nav="submit">Submit Report</a>
+                <a href="/reports/my/" class="nav-link" data-nav="myreports">My Reports</a>
+                <a href="/community/" class="nav-link" data-nav="community">Community</a>
             </div>
         </div>
+        <div class="nav-overlay" id="nav-overlay"></div>
     </nav>
 
     <main class="container">
         {% if messages %}
             <div class="messages">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    <div class="alert alert-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
                 {% endfor %}
             </div>
         {% endif %}
-        
+
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
-        <p>&copy; 2026 HelpAR - Community Issue Reporting System</p>
+    <footer class="footer">        
+        <div class="footer-bottom">
+            <p>&copy; 2026 HelpAR – Community Issue Reporting System</p>
+        </div>
     </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // Hamburger menu
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('nav-menu');
+        const overlay = document.getElementById('nav-overlay');
+
+        function toggleMenu() {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('open');
+            overlay.classList.toggle('visible');
+        }
+
+        hamburger.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(a => {
+                a.style.opacity = '0';
+                setTimeout(() => a.remove(), 400);
+            });
+        }, 5000);
+
+        function setActiveNav() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                link.classList.remove('active');
+                
+                if (currentPath === href) {
+                    link.classList.add('active');
+                } else if (currentPath === '/' && href === '/') {
+                    link.classList.add('active');
+                } else if (href !== '/' && currentPath.startsWith(href)) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        setActiveNav();
+    </script>
 </body>
 </html>

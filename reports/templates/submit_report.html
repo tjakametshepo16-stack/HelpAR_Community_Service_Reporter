@@ -1,27 +1,49 @@
 {% extends 'base.html' %}
-
-{% block title %}Submit New Report{% endblock %}
+{% block title %}Submit Report{% endblock %}
 
 {% block content %}
-<div class="form-container">
-    <h2>Submit New Report</h2>
-    <form method="post" class="report-form">
+<div class="page-header">
+    <h2>Submit a Report</h2>
+    <p class="page-sub">Help improve your community by reporting issues</p>
+</div>
+
+<div class="form-card">
+    <form method="post" class="report-form" id="reportForm">
         {% csrf_token %}
         
-        {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                    <small class="help-text">{{ field.help_text }}</small>
-                {% endif %}
-                {% if field.errors %}
-                    <div class="error">{{ field.errors }}</div>
-                {% endif %}
-            </div>
-        {% endfor %}
+        <div class="form-group">
+            <label for="category">Issue Category *</label>
+            <select name="category" id="category" required>
+                <option value="">Select category</option>
+                <option value="Road Damage">Road Damage</option>
+                <option value="Water Leak">Water Leak</option>
+                <option value="Streetlight Outage">Electricity faults,</option>
+                <option value="Garbage Collection">Garbage Collection</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
         
-        <button type="submit" class="btn btn-submit">Submit Report</button>
+        <div class="form-group">
+            <label for="location">Location *</label>
+            <input type="text" name="location" id="location" placeholder="e.g., Main Street, near City Hall" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea name="description" id="description" rows="4" placeholder="Please describe the issue in detail..." required></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-submit" id="submitBtn">Submit Report</button>
     </form>
 </div>
+
+<script>
+    const form = document.getElementById('reportForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    form.addEventListener('submit', function() {
+        submitBtn.textContent = 'Submitting...';
+        submitBtn.disabled = true;
+    });
+</script>
 {% endblock %}

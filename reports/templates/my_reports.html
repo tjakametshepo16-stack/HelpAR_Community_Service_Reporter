@@ -1,35 +1,60 @@
 {% extends 'base.html' %}
-
 {% block title %}My Reports{% endblock %}
 
 {% block content %}
-<h2>My Reports</h2>
+<div class="page-header">
+    <h2>My Reports</h2>
+    <a href="/reports/submit/" class="btn btn-primary">+ New Report</a>
+</div>
 
-{% if reports %}
-    <div class="reports-grid">
-        {% for report in reports %}
-            <div class="report-card status-{{ report.status|lower|cut:' ' }}">
-                <div class="report-header">
-                    <span class="category">{{ report.category }}</span>
-                    <span class="status">{{ report.status }}</span>
-                </div>
-                <div class="report-body">
-                    <p><strong>Location:</strong> {{ report.location }}</p>
-                    {% if report.description %}
-                        <p><strong>Description:</strong> {{ report.description|truncatechars:100 }}</p>
-                    {% endif %}
-                    <p><small>Submitted: {{ report.created_at|date:"M d, Y H:i" }}</small></p>
-                </div>
-                <div class="report-footer">
-                    <a href="/reports/track/{{ report.id }}/" class="btn btn-sm">Track Status</a>
+<div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="submitted">Submitted</button>
+    <button class="filter-btn" data-filter="in_progress">In Progress</button>
+    <button class="filter-btn" data-filter="resolved">Resolved</button>
+</div>
+
+<div class="reports-grid">
+    {% for report in reports %}
+        <div class="report-card" data-status="{{ report.status }}">
+            <div class="report-card-header">
+                <div class="report-category">{{ report.category }}</div>
+                <span class="badge badge-{{ report.status }}">{{ report.status }}</span>
+            </div>
+            <div class="report-card-body">
+                <p class="rc-location">{{ report.location }}</p>
+                <p class="rc-desc">{{ report.description|truncatechars:100 }}</p>
+                <div class="rc-progress">
+                    <div class="rc-progress-fill status-fill-{{ report.status }}" 
+                         style="width: {% if report.status == 'resolved' %}100{% elif report.status == 'in_progress' %}60{% else %}20{% endif %}%"></div>
                 </div>
             </div>
-        {% endfor %}
-    </div>
-{% else %}
-    <div class="empty-state">
-        <p>You haven't submitted any reports yet.</p>
-        <a href="/reports/submit/" class="btn btn-primary">Submit Your First Report</a>
-    </div>
-{% endif %}
+            <div class="report-card-footer">
+                <small>{{ report.created_at|date:"M d, Y" }}</small>
+                <small>{{ report.reference_number }}</small>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Reports Yet</h3>
+            <p>Submit your first report to get started</p>
+            <a href="/reports/submit/" class="btn btn-primary">Submit Report</a>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.dataset.filter;
+            document.querySelectorAll('.report-card').forEach(card => {
+                const status = card.dataset.status;
+                card.style.display = (filter === 'all' || status === filter) ? 'flex' : 'none';
+            });
+        });
+    });
+</script>
 {% endblock %}

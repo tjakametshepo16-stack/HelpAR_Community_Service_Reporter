@@ -1,31 +1,75 @@
 {% extends 'base.html' %}
-
 {% block title %}Track Report #{{ report.id }}{% endblock %}
 
 {% block content %}
-<div class="track-container">
-    <h2>Report #{{ report.id }} Details</h2>
-    
-    <div class="track-card">
-        <div class="track-header">
-            <h3>{{ report.category }}</h3>
-            <div class="status-badge status-{{ report.status|lower|cut:' ' }}">
-                {{ report.status }}
+<div class="page-header animate-in">
+    <a href="/reports/my/" class="back-link">← Back to My Reports</a>
+    <h2>Tracking Report <span class="report-id-badge">#{{ report.id }}</span></h2>
+</div>
+
+<div class="track-wrapper animate-in">
+    <div class="track-hero status-bg-{{ report.status|lower|cut:' ' }}">
+        <div class="track-hero-left">
+            <div class="track-icon-big">
+                {% if report.status == 'resolved' %}✅
+                {% elif report.status == 'in_progress' %}🔧
+                {% else %}📩{% endif %}
+            </div>
+            <div>
+                <h3>{{ report.category }}</h3>
+                <p class="track-location"> {{ report.location }}</p>
             </div>
         </div>
-        
-        <div class="track-details">
-            <p><strong>Location:</strong> {{ report.location }}</p>
+        <div class="track-status-badge status-{{ report.status|lower|cut:' ' }}">
+            {{ report.status|capfirst }}
+        </div>
+    </div>
+
+    <div class="track-body">
+        <div class="track-meta-grid">
+            <div class="track-meta-item">
+                <label>Submitted</label>
+                <p>{{ report.created_at|date:"F d, Y" }}</p>
+                <small>{{ report.created_at|date:"H:i" }}</small>
+            </div>
+            <div class="track-meta-item">
+                <label>Last Updated</label>
+                <p>{{ report.updated_at|date:"F d, Y" }}</p>
+                <small>{{ report.updated_at|date:"H:i" }}</small>
+            </div>
             {% if report.description %}
-                <p><strong>Description:</strong> {{ report.description }}</p>
+            <div class="track-meta-item track-desc">
+                <label>Description</label>
+                <p>{{ report.description }}</p>
+            </div>
             {% endif %}
-            <p><strong>Submitted:</strong> {{ report.created_at|date:"F d, Y H:i" }}</p>
-            <p><strong>Last Updated:</strong> {{ report.updated_at|date:"F d, Y H:i" }}</p>
         </div>
-        
-        <div class="track-actions">
-            <a href="/reports/my/" class="btn btn-secondary">Back to My Reports</a>
+
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Report Progress</span>
+                <span>
+                    {% if report.status == 'resolved' %}100%
+                    {% elif report.status == 'in_progress' %}60%
+                    {% else %}20%{% endif %}
+                </span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill status-fill-{{ report.status|lower|cut:' ' }}"
+                     style="width: {% if report.status == 'resolved' %}100{% elif report.status == 'in_progress' %}60{% else %}20{% endif %}%">
+                </div>
+            </div>
+            <div class="progress-steps">
+                <span class="{% if report.status %}prog-active{% endif %}">Submitted</span>
+                <span class="{% if report.status == 'in_progress' or report.status == 'resolved' %}prog-active{% endif %}">In Progress</span>
+                <span class="{% if report.status == 'resolved' %}prog-active{% endif %}">Resolved</span>
+            </div>
         </div>
+    </div>
+
+    <div class="track-footer">
+        <a href="/reports/my/" class="btn btn-secondary">← My Reports</a>
+        <a href="/community/" class="btn btn-outline">View Community Feed</a>
     </div>
 </div>
 {% endblock %}
